@@ -268,7 +268,9 @@ int main(int argc, char** argv) {
 
                     levelEnd.update(dt, gameState, audio);
 
-                    if (gameState == GameState::MainMenu && session) {
+                    // `running` guards ESC (which also lands on MainMenu but
+                    // means "quit", not "advance").
+                    if (gameState == GameState::MainMenu && running && session) {
                         if (session->advanceLevel()) {
                             // Campaign continues: resume play on the next level.
                             levelEnd.startedMusic = false;
@@ -285,14 +287,22 @@ int main(int argc, char** argv) {
                         }
                     }
 
-                    levelEnd.render(renderer.getSDLRenderer(), session->player, session->enemyManager);
-                    renderer.present();
+                    // Skip the stats redraw on the frame the level advances,
+                    // so the transition goes straight to the new level.
+                    if (gameState == GameState::LevelEnd) {
+                        levelEnd.render(renderer.getSDLRenderer(), session->player, session->enemyManager);
+                        renderer.present();
+                    }
                 }
 
                 // ======================
                 // PLAYER DIE
                 // ======================
-                if (gameState == GameState::PlayerDead)
+                // NOTE: chained with `else` so the GAME RUNNING branch below
+                // never runs while the LevelEnd stats screen is up -- it used
+                // to re-render/re-simulate the world behind the stats screen
+                // (flicker, mouse re-capture, player could even die mid-stats).
+                else if (gameState == GameState::PlayerDead)
                 {
                     setMouseCapture(false);
                     if (!gameOver.startedMusic) {
