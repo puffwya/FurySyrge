@@ -461,7 +461,7 @@ void DoomRenderer::rasterizeSegment(const GridSegment& seg, int mapTileX, int ma
             float ty = (float(y) - colCeilY) / (spanY + 1e-6f);
 
             int texX = int(u * wallTex.w) % wallTex.w; // horizontal
-            int texY = int((floorZ + ty * (ceilZ - floorZ)) * wallTex.h) % wallTex.h; // vertical
+            int texY = std::clamp(int(ty * (float)wallTex.h), 0, wallTex.h - 1); // vertical: full texture over the face's height (scale-to-fit)
             if (texX < 0) texX += wallTex.w;
             if (texY < 0) texY += wallTex.h;
 
