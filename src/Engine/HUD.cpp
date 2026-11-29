@@ -306,6 +306,14 @@ void HUD::drawReserveAmmo(SDL_Renderer* renderer,
 {
     std::string reserveStr = std::to_string(reserve);
 
+    if (useFont_) {
+        int fontScale = 2;
+        int w = font_.measureWidth(reserveStr, fontScale);
+        int h = font_.lineHeight(fontScale);
+        font_.drawText(renderer, reserveStr, x - w, y, fontScale, { 230, 230, 235, 255 });
+        return;
+    }
+
     int spacing = 2 * scale;
 
     int totalW =

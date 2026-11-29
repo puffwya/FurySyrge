@@ -182,6 +182,21 @@ void PauseMenu::render(SDL_Renderer* renderer)
     SDL_RenderCopy(renderer, mainLogoFgTexture, nullptr, &mainLogoRect);
     SDL_RenderCopy(renderer, mainLogoBgTexture, nullptr, &mainLogoRect);
 
+    // Button backdrop for readability
+    {
+        int minX = startRect.x, minY = startRect.y;
+        int maxX = startRect.x + startRect.w, maxY = startRect.y + startRect.h;
+        auto expand = [&](const SDL_Rect& r) {
+            minX = std::min(minX, r.x); minY = std::min(minY, r.y);
+            maxX = std::max(maxX, r.x + r.w); maxY = std::max(maxY, r.y + r.h);
+        };
+        expand(optionsRect); expand(quitRect);
+        SDL_Rect backdrop = { minX - 12, minY - 8, (maxX - minX) + 24, (maxY - minY) + 16 };
+        SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 200);
+        SDL_RenderFillRect(renderer, &backdrop);
+    }
+
     if (useFont_) {
         int scale = 3;
         SDL_Color white{ 230, 230, 235, 255 };

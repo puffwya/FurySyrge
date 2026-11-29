@@ -435,19 +435,52 @@ void MainMenu::render(SDL_Renderer* renderer, Difficulty& difficulty)
 
     updateAndRenderAsh(renderer, 1.0f / 60.0f);
 
+    // Button backdrop for readability (covers main buttons; options submenu too)
+    {
+        int minX = startRect.x, minY = startRect.y;
+        int maxX = startRect.x + startRect.w, maxY = startRect.y + startRect.h;
+        auto expand = [&](const SDL_Rect& r) {
+            if (r.w <= 0 || r.h <= 0) return;
+            minX = std::min(minX, r.x); minY = std::min(minY, r.y);
+            maxX = std::max(maxX, r.x + r.w); maxY = std::max(maxY, r.y + r.h);
+        };
+        expand(optionsRect); expand(quitRect);
+        expand(difficultyRect); expand(easyRect); expand(mediumRect); expand(hardRect); expand(backRect);
+        SDL_Rect backdrop = { minX - 12, minY - 8, (maxX - minX) + 24, (maxY - minY) + 16 };
+        SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 200);
+        SDL_RenderFillRect(renderer, &backdrop);
+    }
+
     // Buttons
     if (optionsOpen) {
-        SDL_RenderCopy(renderer, difficultyTexture, nullptr, &difficultyRect);
-        if (difficulty == Difficulty::Easy) {
-            SDL_RenderCopy(renderer, easyTexture, nullptr, &easyRect);
+        if (useFont_) {
+            int scale = 3;
+            SDL_Color white{ 230, 230, 235, 255 };
+            font_.drawText(renderer, "DIFFICULTY", difficultyRect.x, difficultyRect.y, scale, white);
+            if (difficulty == Difficulty::Easy) {
+                font_.drawText(renderer, "EASY", easyRect.x, easyRect.y, scale, white);
+            }
+            else if (difficulty == Difficulty::Hard) {
+                font_.drawText(renderer, "HARD", hardRect.x, hardRect.y, scale, white);
+            }
+            else {
+                font_.drawText(renderer, "MEDIUM", mediumRect.x, mediumRect.y, scale, white);
+            }
+            font_.drawText(renderer, "BACK", backRect.x, backRect.y, scale, white);
+        } else {
+            SDL_RenderCopy(renderer, difficultyTexture, nullptr, &difficultyRect);
+            if (difficulty == Difficulty::Easy) {
+                SDL_RenderCopy(renderer, easyTexture, nullptr, &easyRect);
+            }
+            else if (difficulty == Difficulty::Hard) {
+                SDL_RenderCopy(renderer, hardTexture, nullptr, &hardRect);
+            }
+            else {
+                SDL_RenderCopy(renderer, mediumTexture, nullptr, &mediumRect);
+            }
+            SDL_RenderCopy(renderer, backTexture, nullptr, &backRect);
         }
-        else if (difficulty == Difficulty::Hard) {
-            SDL_RenderCopy(renderer, hardTexture, nullptr, &hardRect);
-        }
-        else {
-            SDL_RenderCopy(renderer, mediumTexture, nullptr, &mediumRect);
-        }
-        SDL_RenderCopy(renderer, backTexture, nullptr, &backRect);
     }
     else {
         if (useFont_) {
