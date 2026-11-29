@@ -310,7 +310,7 @@ void HUD::drawReserveAmmo(SDL_Renderer* renderer,
         int fontScale = 2;
         int w = font_.measureWidth(reserveStr, fontScale);
         int h = font_.lineHeight(fontScale);
-        font_.drawText(renderer, reserveStr, x - w, y, fontScale, { 230, 230, 235, 255 });
+        font_.drawText(renderer, reserveStr, x - w, y, fontScale, { 255, 200, 60, 255 });
         return;
     }
 

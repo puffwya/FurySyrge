@@ -112,6 +112,22 @@ bool MainMenu::init(SDL_Renderer* renderer, int w, int h)
     setupButton(backTexture, backRect,   
         difficultyRect.y + difficultyRect.h + buttonGap);
 
+    if (useFont_) {
+        int scale = 3;
+        int h = font_.lineHeight(scale);
+        int gap = difficultyOptionGap;
+        int xBase = leftPadding + static_cast<int>(mainLogoRect.w * 0.25f);
+        int y = mainLogoRect.y + mainLogoRect.h + buttonGap;
+        difficultyRect = { xBase, y, font_.measureWidth("DIFFICULTY", scale), h };
+        int optX = difficultyRect.x + difficultyRect.w + gap;
+        int optY = difficultyRect.y + difficultyRect.h / 4;
+        easyRect = { optX, optY, font_.measureWidth("EASY", scale), h };
+        mediumRect = { optX, optY, font_.measureWidth("MEDIUM", scale), h };
+        hardRect = { optX, optY, font_.measureWidth("HARD", scale), h };
+        backRect = { xBase, difficultyRect.y + difficultyRect.h + buttonGap,
+                     font_.measureWidth("BACK", scale), h };
+    }
+
     setupButton(quitTexture, quitRect,
         optionsRect.y + optionsRect.h + buttonGap);
 
@@ -446,9 +462,9 @@ void MainMenu::render(SDL_Renderer* renderer, Difficulty& difficulty)
         };
         expand(optionsRect); expand(quitRect);
         expand(difficultyRect); expand(easyRect); expand(mediumRect); expand(hardRect); expand(backRect);
-        SDL_Rect backdrop = { minX - 12, minY - 8, (maxX - minX) + 24, (maxY - minY) + 16 };
+        SDL_Rect backdrop = { minX - 12, minY - 24, (maxX - minX) + 24, (maxY - minY) + 32 };
         SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
-        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 200);
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 170);
         SDL_RenderFillRect(renderer, &backdrop);
     }
 

@@ -191,9 +191,9 @@ void PauseMenu::render(SDL_Renderer* renderer)
             maxX = std::max(maxX, r.x + r.w); maxY = std::max(maxY, r.y + r.h);
         };
         expand(optionsRect); expand(quitRect);
-        SDL_Rect backdrop = { minX - 12, minY - 8, (maxX - minX) + 24, (maxY - minY) + 16 };
+        SDL_Rect backdrop = { minX - 12, minY - 24, (maxX - minX) + 24, (maxY - minY) + 32 };
         SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
-        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 200);
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 170);
         SDL_RenderFillRect(renderer, &backdrop);
     }
 
