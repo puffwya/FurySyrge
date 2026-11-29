@@ -131,9 +131,9 @@ bool MainMenu::init(SDL_Renderer* renderer, int w, int h)
                 y += h + gap;
             }
         }
-        // Options submenu (scale 2): "Difficulty: XXX" + BACK
+        // Options submenu (scale 1): "DIFFICULTY: XXX" + BACK
         {
-            int scale = 2;
+            int scale = 1;
             int h = font_.lineHeight(scale);
             int oy = mainLogoRect.y + mainLogoRect.h + buttonGap;
             difficultyRect = { xBase, oy, font_.measureWidth("DIFFICULTY: MEDIUM", scale), h };
@@ -178,7 +178,7 @@ bool MainMenu::init(SDL_Renderer* renderer, int w, int h)
             optionsRect.y + optionsRect.h + buttonGap);
     }
 
-    optionRects[DIFFICULTY_SELECT] = mediumRect;
+    optionRects[DIFFICULTY_SELECT] = difficultyRect;
     optionRects[BACK] = backRect;
 
     menuRects[MENU_START] = startRect;
@@ -492,10 +492,10 @@ void MainMenu::render(SDL_Renderer* renderer, Difficulty& difficulty)
         expand(difficultyRect); expand(easyRect); expand(mediumRect); expand(hardRect); expand(backRect);
         SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
         for (int layer = 0; layer < 4; layer++) {
-            int grow = (3 - layer) * 6;
-            Uint8 alpha = (Uint8)(60 + layer * 55);
-            SDL_Rect r = { minX - 10 - grow, minY - 20 - grow,
-                           (maxX - minX) + 20 + grow * 2, (maxY - minY) + 28 + grow * 2 };
+            int grow = (3 - layer) * 5;
+            Uint8 alpha = (Uint8)(70 + layer * 55);
+            SDL_Rect r = { minX - 8 - grow, minY - 16 - grow,
+                           (maxX - minX) + 16 + grow * 2, (maxY - minY) + 24 + grow * 2 };
             SDL_SetRenderDrawColor(renderer, 0, 0, 0, alpha);
             SDL_RenderFillRect(renderer, &r);
         }
@@ -504,14 +504,12 @@ void MainMenu::render(SDL_Renderer* renderer, Difficulty& difficulty)
     // Buttons
     if (optionsOpen) {
         if (useFont_) {
-            int scale = 2;
+            int scale = 1;
             SDL_Color white{ 230, 230, 235, 255 };
             const char* diff = (difficulty == Difficulty::Easy) ? "EASY" :
                                (difficulty == Difficulty::Hard) ? "HARD" : "MEDIUM";
             std::string line = std::string("DIFFICULTY: ") + diff;
-            int x = difficultyRect.x;
-            int y = difficultyRect.y;
-            font_.drawText(renderer, line, x, y, scale, white);
+            font_.drawText(renderer, line, difficultyRect.x, difficultyRect.y, scale, white);
             font_.drawText(renderer, "BACK", backRect.x, backRect.y, scale, white);
         } else {
             SDL_RenderCopy(renderer, difficultyTexture, nullptr, &difficultyRect);
