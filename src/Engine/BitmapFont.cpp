@@ -114,7 +114,7 @@ void BitmapFont::drawText(SDL_Renderer* renderer, const std::string& text,
             continue;
         }
         unsigned char uc = (unsigned char)c;
-        int idx = (uc < 128) ? GLYPH_INDEX[uc] : -1;
+        int idx = (uc >= 32 && uc < 128) ? GLYPH_INDEX[uc - 32] : -1;
         if (idx < 0) {
             // Unknown/missing glyph -> advance as a space.
             cx += cellW_ * scale;
