@@ -365,6 +365,7 @@ void MainMenu::updateAndRenderAsh(SDL_Renderer* renderer, float dt)
 
 void MainMenu::render(SDL_Renderer* renderer, Difficulty& difficulty)
 {
+    std::cerr << "RENDER called, useFont_=" << useFont_ << " optionsOpen=" << optionsOpen << "\n";
     SDL_RenderClear(renderer);
 
     // Main bg png
