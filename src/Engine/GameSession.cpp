@@ -54,8 +54,8 @@ GameSession::GameSession(Renderer& renderer, int screenW, int screenH, Difficult
 
     // Initialize enemy assets
     enemyManager.loadEnemyAssets();
-
-    doomRenderer->setPickupManager(pickupManager);
+    // (doomRenderer->setPickupManager lives in loadLevel, which builds
+    // the renderer -- initWorld runs above, so it has already set it.)
 }
 
 GameSession::~GameSession() {
@@ -77,6 +77,12 @@ void GameSession::loadLevel(int levelIndex) {
     segments = buildSegmentsFromGrid(worldMap);
     bspRoot = buildBSP(segments);
     doomRenderer = std::make_unique<DoomRenderer>(segments, std::move(bspRoot));
+    // The renderer is rebuilt per level, so the pickup manager must be
+    // reattached here: without it the null guard in DoomRenderer::render
+    // silently skips drawing pickups (they still collide -- collision
+    // goes through GameSession's own manager), which is why level 2's
+    // safehouse gear was invisible.
+    doomRenderer->setPickupManager(pickupManager);
 
     // Start the player at the level's authored spawn, standing on its
     // floor (eye height 0.5 above it).
