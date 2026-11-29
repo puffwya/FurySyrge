@@ -113,45 +113,70 @@ bool MainMenu::init(SDL_Renderer* renderer, int w, int h)
         difficultyRect.y + difficultyRect.h + buttonGap);
 
     if (useFont_) {
-        int scale = 3;
-        int h = font_.lineHeight(scale);
-        int gap = difficultyOptionGap;
-        int xBase = leftPadding + static_cast<int>(mainLogoRect.w * 0.25f);
-        int y = mainLogoRect.y + mainLogoRect.h + buttonGap;
-        difficultyRect = { xBase, y, font_.measureWidth("DIFFICULTY", scale), h };
-        int optX = difficultyRect.x + difficultyRect.w + gap;
-        int optY = difficultyRect.y + difficultyRect.h / 4;
-        easyRect = { optX, optY, font_.measureWidth("EASY", scale), h };
-        mediumRect = { optX, optY, font_.measureWidth("MEDIUM", scale), h };
-        hardRect = { optX, optY, font_.measureWidth("HARD", scale), h };
-        backRect = { xBase, difficultyRect.y + difficultyRect.h + buttonGap,
-                     font_.measureWidth("BACK", scale), h };
-    }
-
-    setupButton(quitTexture, quitRect,
-        optionsRect.y + optionsRect.h + buttonGap);
-
-    if (useFont_) {
-        int scale = 3;
-        int h = font_.lineHeight(scale);
         int gap = buttonGap;
         int xBase = leftPadding + static_cast<int>(mainLogoRect.w * 0.25f);
         int y = mainLogoRect.y + mainLogoRect.h + buttonGap;
-        const char* labels[3] = { "START", "OPTIONS", "QUIT" };
-        SDL_Rect* rects[3] = { &startRect, &optionsRect, &quitRect };
-        for (int i = 0; i < 3; i++) {
-            int w = font_.measureWidth(labels[i], scale);
-            rects[i]->w = w;
-            rects[i]->h = h;
-            rects[i]->x = xBase;
-            rects[i]->y = y;
-            y += h + gap;
+        // Main buttons (scale 3)
+        {
+            int scale = 3;
+            int h = font_.lineHeight(scale);
+            const char* labels[3] = { "START", "OPTIONS", "QUIT" };
+            SDL_Rect* rects[3] = { &startRect, &optionsRect, &quitRect };
+            for (int i = 0; i < 3; i++) {
+                int w = font_.measureWidth(labels[i], scale);
+                rects[i]->w = w;
+                rects[i]->h = h;
+                rects[i]->x = xBase;
+                rects[i]->y = y;
+                y += h + gap;
+            }
         }
-    }
+        // Options submenu (scale 2): "Difficulty: XXX" + BACK
+        {
+            int scale = 2;
+            int h = font_.lineHeight(scale);
+            int oy = mainLogoRect.y + mainLogoRect.h + buttonGap;
+            difficultyRect = { xBase, oy, font_.measureWidth("DIFFICULTY: MEDIUM", scale), h };
+            backRect = { xBase, difficultyRect.y + difficultyRect.h + gap,
+                         font_.measureWidth("BACK", scale), h };
+        }
+    } else {
+        setupButton(startTexture, startRect,
+            mainLogoRect.y + mainLogoRect.h + buttonGap);
 
-    menuRects[MENU_START] = startRect;
-    menuRects[MENU_OPTIONS] = optionsRect;
-    menuRects[MENU_QUIT] = quitRect;
+        setupButton(optionsTexture, optionsRect,
+            startRect.y + startRect.h + buttonGap);
+
+        setupButton(difficultyTexture, difficultyRect,
+            mainLogoRect.y + mainLogoRect.h + buttonGap);
+
+        setupButton(easyTexture, easyRect,
+            mainLogoRect.y + mainLogoRect.h + buttonGap);
+        easyRect.x = difficultyRect.x + difficultyRect.w + difficultyOptionGap;
+        easyRect.y += difficultyRect.h / 4;
+        easyRect.w /= 2;
+        easyRect.h /= 2.5;
+
+        setupButton(mediumTexture, mediumRect,
+            mainLogoRect.y + mainLogoRect.h + buttonGap);
+        mediumRect.x = difficultyRect.x + difficultyRect.w + difficultyOptionGap;
+        mediumRect.y = easyRect.y;
+        mediumRect.w /= 2;
+        mediumRect.h /= 2;
+
+        setupButton(hardTexture, hardRect,
+            mainLogoRect.y + mainLogoRect.h + buttonGap);
+        hardRect.x = difficultyRect.x + difficultyRect.w + difficultyOptionGap;
+        hardRect.y = easyRect.y;
+        hardRect.w /= 2;
+        hardRect.h /= 2.5;
+
+        setupButton(backTexture, backRect,
+            difficultyRect.y + difficultyRect.h + buttonGap);
+
+        setupButton(quitTexture, quitRect,
+            optionsRect.y + optionsRect.h + buttonGap);
+    }
 
     optionRects[DIFFICULTY_SELECT] = mediumRect;
     optionRects[BACK] = backRect;
@@ -462,27 +487,28 @@ void MainMenu::render(SDL_Renderer* renderer, Difficulty& difficulty)
         };
         expand(optionsRect); expand(quitRect);
         expand(difficultyRect); expand(easyRect); expand(mediumRect); expand(hardRect); expand(backRect);
-        SDL_Rect backdrop = { minX - 12, minY - 24, (maxX - minX) + 24, (maxY - minY) + 32 };
         SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
-        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 170);
-        SDL_RenderFillRect(renderer, &backdrop);
+        for (int layer = 0; layer < 4; layer++) {
+            int grow = (3 - layer) * 10;
+            Uint8 alpha = (Uint8)(50 + layer * 40);
+            SDL_Rect r = { minX - 12 - grow, minY - 24 - grow,
+                           (maxX - minX) + 24 + grow * 2, (maxY - minY) + 32 + grow * 2 };
+            SDL_SetRenderDrawColor(renderer, 0, 0, 0, alpha);
+            SDL_RenderFillRect(renderer, &r);
+        }
     }
 
     // Buttons
     if (optionsOpen) {
         if (useFont_) {
-            int scale = 3;
+            int scale = 2;
             SDL_Color white{ 230, 230, 235, 255 };
-            font_.drawText(renderer, "DIFFICULTY", difficultyRect.x, difficultyRect.y, scale, white);
-            if (difficulty == Difficulty::Easy) {
-                font_.drawText(renderer, "EASY", easyRect.x, easyRect.y, scale, white);
-            }
-            else if (difficulty == Difficulty::Hard) {
-                font_.drawText(renderer, "HARD", hardRect.x, hardRect.y, scale, white);
-            }
-            else {
-                font_.drawText(renderer, "MEDIUM", mediumRect.x, mediumRect.y, scale, white);
-            }
+            const char* diff = (difficulty == Difficulty::Easy) ? "EASY" :
+                               (difficulty == Difficulty::Hard) ? "HARD" : "MEDIUM";
+            std::string line = std::string("DIFFICULTY: ") + diff;
+            int x = difficultyRect.x;
+            int y = difficultyRect.y;
+            font_.drawText(renderer, line, x, y, scale, white);
             font_.drawText(renderer, "BACK", backRect.x, backRect.y, scale, white);
         } else {
             SDL_RenderCopy(renderer, difficultyTexture, nullptr, &difficultyRect);
