@@ -496,7 +496,7 @@ void MainMenu::render(SDL_Renderer* renderer, Difficulty& difficulty)
             Uint8 alpha = (Uint8)(80 + layer * 40);
             SDL_Rect r = { minX - 14 - grow, minY - 22 - grow,
                            (maxX - minX) + 28 + grow * 2, (maxY - minY) + 36 + grow * 2 };
-            SDL_SetRenderDrawColor(renderer, 0, 0, 0, alpha);
+            SDL_SetRenderDrawColor(renderer, 28, 28, 32, alpha);
             SDL_RenderFillRect(renderer, &r);
         }
     }
