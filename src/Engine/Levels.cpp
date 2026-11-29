@@ -190,10 +190,12 @@ static const LevelDef LEVELS[] = {
         },
         },
         { {23,21}, {24,21}, {25,21}, {26,21} },  // finalWalls: ramp gate to the overpass, opens after the last wave
-        {  // initialPickups
-            { 7.5f, 3.5f, PickupType::Ammo,   WeaponType::Pistol },
-            { 1.5f, 1.5f, PickupType::Armor,  WeaponType::None },
-            { 9.5f, 10.5f, PickupType::Health, WeaponType::None },
+        {  // initialPickups: stocked safehouse -- gear up before the door opens
+            { 1.5f, 1.5f, PickupType::Health, WeaponType::None },   // NW corner
+            { 5.5f, 1.5f, PickupType::Armor,  WeaponType::None },   // NE corner
+            { 1.5f, 3.5f, PickupType::Ammo,   WeaponType::Pistol }, // SW corner
+            { 5.5f, 3.5f, PickupType::Ammo,   WeaponType::Shotgun },// SE corner
+            { 3.5f, 3.5f, PickupType::Ammo,   WeaponType::Mg },     // on the way out the door
         },
     },
 };
