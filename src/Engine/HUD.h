@@ -81,8 +81,8 @@ private:
     BitmapFont font_;
     bool useFont_ = false;
     // Adjust these to match your atlas (Assets/Font/pixelFont.png):
-    static constexpr int FONT_CELL_W = 8;
-    static constexpr int FONT_CELL_H = 16;
-    static constexpr int FONT_COLS   = 16;
+    static constexpr int FONT_CELL_W = 16;
+    static constexpr int FONT_CELL_H = 24;
+    static constexpr int FONT_COLS   = 18;
 };
 
