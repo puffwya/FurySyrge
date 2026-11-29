@@ -1,10 +1,12 @@
 #pragma once
 #include <SDL2/SDL.h>
 #include <vector>
+#include <string>
 #include "../Engine/GameState.h"
 #include "../audio/AudioManager.h"
 #include "../Engine/Player.h"
 #include "../Engine/EnemyManager.h"
+#include "../Engine/BitmapFont.h"
 
 struct Ember
 {
@@ -109,5 +111,11 @@ private:
                            int spacing = 2);
 
     SDL_Texture* loadTexture(SDL_Renderer* renderer, const std::string& path);
+
+    BitmapFont font_;
+    bool useFont_ = false;
+    static constexpr int FONT_CELL_W = 16;
+    static constexpr int FONT_CELL_H = 24;
+    static constexpr int FONT_COLS   = 18;
 };
 

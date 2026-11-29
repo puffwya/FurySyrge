@@ -42,6 +42,9 @@ bool LevelEnd::init(SDL_Renderer* renderer, int screenW, int screenH)
 
     if (!sectorTexture || !purgedTexture) return false;
 
+    useFont_ = font_.init(renderer, "Assets/Font/pixelFont.png",
+                          FONT_CELL_W, FONT_CELL_H, FONT_COLS);
+
     // Setup title layout
     int sectorW = static_cast<int>(screenW * 0.45f);
 
@@ -335,12 +338,41 @@ void LevelEnd::render(SDL_Renderer* renderer, Player& player, EnemyManager& em) 
         int enemiesKilled = em.enemiesKilled;
         int accuracy = (shotsFired > 0) ? (shotsHit * 100 / shotsFired) : 0;
 
-        // Render each stat
-        renderStat(renderer, enemiesTermTexture, enemiesTermRect, reportTimer, enemiesTime, enemiesKilled);
-        renderStat(renderer, shotsFiredTexture, shotsFiredRect, reportTimer, shotsTime, shotsFired);
-        renderStat(renderer, directHitsTexture, directHitsRect, reportTimer, hitsTime, shotsHit);
-        renderStat(renderer, accuracyTexture, accuracyRect, reportTimer, accuracyTime, accuracy);
-        renderStat(renderer, timeElapsedTexture, timeElapsedRect, reportTimer, timeTime, timeElapsed);
+        if (useFont_) {
+            int scale = 2;
+            int lineH = font_.lineHeight(scale);
+            int statBlockWidth = static_cast<int>(width * 0.25f);
+            int statBlockX = (width - statBlockWidth) / 4;
+            int statStartY = finalTopY + sectorRect.h + 150;
+            int labelX = statBlockX;
+            int valueX = statBlockX + statBlockWidth + 40;
+            int y = statStartY;
+            struct Stat { const char* label; int value; float appear; };
+            Stat stats[] = {
+                { "ENEMIES KILLED", enemiesKilled, enemiesTime },
+                { "SHOTS FIRED",    shotsFired,    shotsTime },
+                { "DIRECT HITS",    shotsHit,      hitsTime },
+                { "ACCURACY %",     accuracy,      accuracyTime },
+                { "TIME ELAPSED",   timeElapsed,   timeTime },
+            };
+            for (auto& st : stats) {
+                if (reportTimer < st.appear) { y += lineH + STAT_VERTICAL_SPACING; continue; }
+                float t = (reportTimer - st.appear) / fadeDuration;
+                if (t > 1.0f) t = 1.0f;
+                Uint8 alpha = static_cast<Uint8>(255 * t);
+                SDL_Color col{ 255, 255, 255, alpha };
+                font_.drawText(renderer, st.label, labelX, y, scale, col);
+                font_.drawText(renderer, std::to_string(st.value), valueX, y, scale, col);
+                y += lineH + STAT_VERTICAL_SPACING;
+            }
+        } else {
+            // Render each stat
+            renderStat(renderer, enemiesTermTexture, enemiesTermRect, reportTimer, enemiesTime, enemiesKilled);
+            renderStat(renderer, shotsFiredTexture, shotsFiredRect, reportTimer, shotsTime, shotsFired);
+            renderStat(renderer, directHitsTexture, directHitsRect, reportTimer, hitsTime, shotsHit);
+            renderStat(renderer, accuracyTexture, accuracyRect, reportTimer, accuracyTime, accuracy);
+            renderStat(renderer, timeElapsedTexture, timeElapsedRect, reportTimer, timeTime, timeElapsed);
+        }
     }
 
     // Ember Rendering
