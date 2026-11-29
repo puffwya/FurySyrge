@@ -86,12 +86,15 @@ private:
     float cursorScaleVel = 0.0f;
     int lastSelectedIndex = -1;
 
-    // Font test
-    BitmapFont font_;
-    bool useFont_ = false;
-
     // Ash particles
     std::vector<AshParticle> ashParticles;
+
+    // Bitmap font (optional)
+    BitmapFont font_;
+    bool useFont_ = false;
+    static constexpr int FONT_CELL_W = 16;
+    static constexpr int FONT_CELL_H = 24;
+    static constexpr int FONT_COLS   = 18;
 
     // Helpers
     void spawnAshParticle();

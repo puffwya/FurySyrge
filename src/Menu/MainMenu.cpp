@@ -115,6 +115,24 @@ bool MainMenu::init(SDL_Renderer* renderer, int w, int h)
     setupButton(quitTexture, quitRect,
         optionsRect.y + optionsRect.h + buttonGap);
 
+    if (useFont_) {
+        int scale = 3;
+        int h = font_.lineHeight(scale);
+        int gap = buttonGap;
+        int xBase = leftPadding + static_cast<int>(mainLogoRect.w * 0.25f);
+        int y = mainLogoRect.y + mainLogoRect.h + buttonGap;
+        const char* labels[3] = { "START", "OPTIONS", "QUIT" };
+        SDL_Rect* rects[3] = { &startRect, &optionsRect, &quitRect };
+        for (int i = 0; i < 3; i++) {
+            int w = font_.measureWidth(labels[i], scale);
+            rects[i]->w = w;
+            rects[i]->h = h;
+            rects[i]->x = xBase;
+            rects[i]->y = y;
+            y += h + gap;
+        }
+    }
+
     menuRects[MENU_START] = startRect;
     menuRects[MENU_OPTIONS] = optionsRect;
     menuRects[MENU_QUIT] = quitRect;
@@ -432,17 +450,18 @@ void MainMenu::render(SDL_Renderer* renderer, Difficulty& difficulty)
         SDL_RenderCopy(renderer, backTexture, nullptr, &backRect);
     }
     else {
-        SDL_RenderCopy(renderer, startTexture, nullptr, &startRect);
-        SDL_RenderCopy(renderer, optionsTexture, nullptr, &optionsRect);
-        SDL_RenderCopy(renderer, quitTexture, nullptr, &quitRect);
-
-        // Font test: render "LOAD" under the START button
         if (useFont_) {
+            int scale = 3;
             SDL_Color white{ 230, 230, 235, 255 };
-            int scale = 2;
-            int x = startRect.x;
-            int y = startRect.y + startRect.h + 8;
-            font_.drawText(renderer, "LOAD", x, y, scale, white);
+            const char* labels[3] = { "START", "OPTIONS", "QUIT" };
+            SDL_Rect* rects[3] = { &startRect, &optionsRect, &quitRect };
+            for (int i = 0; i < 3; i++) {
+                font_.drawText(renderer, labels[i], rects[i]->x, rects[i]->y, scale, white);
+            }
+        } else {
+            SDL_RenderCopy(renderer, startTexture, nullptr, &startRect);
+            SDL_RenderCopy(renderer, optionsTexture, nullptr, &optionsRect);
+            SDL_RenderCopy(renderer, quitTexture, nullptr, &quitRect);
         }
     }
 
@@ -470,4 +489,5 @@ void MainMenu::shutdown()
     SDL_DestroyTexture(backTexture);
     SDL_DestroyTexture(quitTexture);
     SDL_DestroyTexture(cursorTexture);
+    font_.destroy();
 }
