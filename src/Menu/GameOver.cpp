@@ -27,24 +27,32 @@ bool GameOver::init(SDL_Renderer* renderer, int screenW, int screenH)
     width = screenW;
     height = screenH;
 
-    // Load textures using stb_image wrapper
     playerDiedTexture = loadTexture(renderer, "Assets/pixDigit/playerDied.png");
     bloodOverlayTexture = loadTexture(renderer, "Assets/pixDigit/bloodOverlay.png");
 
     if (!playerDiedTexture || !bloodOverlayTexture)
         return false;
 
+    // Try bitmap font (optional)
+    useFont_ = font_.init(renderer, "Assets/Font/pixelFont.png",
+                          FONT_CELL_W, FONT_CELL_H, FONT_COLS);
+
     // Setup playerDied layout
     int texW, texH;
-    SDL_QueryTexture(playerDiedTexture, nullptr, nullptr, &texW, &texH);
-
-    float aspect = static_cast<float>(texH) / texW;
-
-    playerDiedRect.w = static_cast<int>(screenW * 0.45f);
-    playerDiedRect.h = static_cast<int>(playerDiedRect.w * aspect);
-
-    playerDiedRect.x = (screenW / 2) - (playerDiedRect.w / 2);
-    playerDiedRect.y = (screenH / 2) - playerDiedRect.h;
+    if (useFont_) {
+        int scale = 4;
+        playerDiedRect.w = font_.measureWidth("PLAYER DIED", scale);
+        playerDiedRect.h = font_.lineHeight(scale);
+        playerDiedRect.x = (screenW - playerDiedRect.w) / 2;
+        playerDiedRect.y = (screenH / 2) - playerDiedRect.h;
+    } else {
+        SDL_QueryTexture(playerDiedTexture, nullptr, nullptr, &texW, &texH);
+        float aspect = static_cast<float>(texH) / texW;
+        playerDiedRect.w = static_cast<int>(screenW * 0.45f);
+        playerDiedRect.h = static_cast<int>(playerDiedRect.w * aspect);
+        playerDiedRect.x = (screenW / 2) - (playerDiedRect.w / 2);
+        playerDiedRect.y = (screenH / 2) - playerDiedRect.h;
+    }
 
     // Blood overlay fills screen
     bloodOverlayRect = { 0, 0, screenW, screenH };
@@ -121,8 +129,14 @@ void GameOver::render(SDL_Renderer* renderer)
         SDL_SetTextureAlphaMod(bloodOverlayTexture, alphaByte);
         SDL_RenderCopy(renderer, bloodOverlayTexture, nullptr, &bloodOverlayRect);
 
-        SDL_SetTextureAlphaMod(playerDiedTexture, alphaByte);
-        SDL_RenderCopy(renderer, playerDiedTexture, nullptr, &playerDiedRect);
+        if (useFont_) {
+            SDL_Color red{ 220, 40, 40, alphaByte };
+            font_.drawText(renderer, "PLAYER DIED", playerDiedRect.x, playerDiedRect.y,
+                           playerDiedRect.h / font_.lineHeight(1), red);
+        } else {
+            SDL_SetTextureAlphaMod(playerDiedTexture, alphaByte);
+            SDL_RenderCopy(renderer, playerDiedTexture, nullptr, &playerDiedRect);
+        }
     }
 }
 

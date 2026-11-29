@@ -1,6 +1,7 @@
 #pragma once
 #include <SDL2/SDL.h>
 #include "../Engine/GameState.h"
+#include "../Engine/BitmapFont.h"
 #include "../audio/AudioManager.h"
 
 class GameOver
@@ -37,5 +38,11 @@ private:
     float textFadeDuration = 1.5f;
 
     SDL_Texture* loadTexture(SDL_Renderer* renderer, const std::string& path);
+
+    BitmapFont font_;
+    bool useFont_ = false;
+    static constexpr int FONT_CELL_W = 16;
+    static constexpr int FONT_CELL_H = 24;
+    static constexpr int FONT_COLS   = 18;
 };
 
