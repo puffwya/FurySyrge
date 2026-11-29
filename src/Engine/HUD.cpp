@@ -153,7 +153,6 @@ void HUD::drawWaveBanner(SDL_Renderer* renderer,
         int scale = 2;
         int lineH = font_.lineHeight(scale);
         SDL_Color white{ 230, 230, 235, 255 };
-        SDL_Color yellow{ 230, 200, 40, 255 };
 
         std::string line1 = "WAVE " + std::to_string(currentWave + 1) + "/" +
                             std::to_string(totalWaves) + "   ENEMIES LEFT " +
@@ -166,7 +165,7 @@ void HUD::drawWaveBanner(SDL_Renderer* renderer,
             std::string line2 = "WAVE STARTING IN: " + std::to_string(countdownSeconds);
             int x2 = (screenW - font_.measureWidth(line2, scale)) / 2;
             int y2 = y1 + lineH + 6;
-            font_.drawText(renderer, line2, x2, y2, scale, yellow);
+            font_.drawText(renderer, line2, x2, y2, scale, white);
         }
         return;
     }
