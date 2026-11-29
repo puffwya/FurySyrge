@@ -28,10 +28,20 @@ static bool segmentFaceExtents(const Map& map, const GridSegment& seg,
         ny = (seg.a.y < tileY + 0.5f) ? tileY - 1 : tileY + 1;
     }
 
-    const float hA = map.get(tileX, tileY).height;
-    // Map::get clamps out-of-range coordinates, so map-border tiles compare
-    // against themselves and correctly produce no outward face.
-    const float hB = map.get(nx, ny).height;
+    const Map::Cell& cellA = map.get(tileX, tileY);
+    const Map::Cell& cellB = map.get(nx, ny);
+
+    // Seam: fixed wall (non-sliding) adjacent to a sliding door. Render the
+    // wall face at full height [0, owner.height] always, so it is a constant
+    // "normal wall" that the door slides over (not a growing sliver).
+    if (!cellA.isSliding && cellB.isSliding) {
+        floorZ = 0.0f;
+        ceilZ  = cellA.height;
+        return true;
+    }
+
+    const float hA = cellA.height;
+    const float hB = cellB.height;
 
     floorZ = std::min(hA, hB);
     ceilZ  = std::max(hA, hB);
@@ -335,12 +345,32 @@ bool DoomRenderer::projectPointToCamera(float wx, float wy, const Player& player
 // seg endpoints: seg.a (wx,wy) -> seg.b
 void DoomRenderer::rasterizeSegment(const GridSegment& seg, int mapTileX, int mapTileY,
                                      uint32_t* pixels, int screenW, int screenH,
-                                     const Player& player, const Map& map, float* zBuffer, const Texture& wallTex)
+                                     const Player& player, const Map& map, float* zBuffer, const Texture& wallTex,
+                                      float zBias)
 {
     // Live face extents: elevation on both sides, not "thickness".
     float floorZ, ceilZ;
     if (!segmentFaceExtents(map, seg, mapTileX, mapTileY, floorZ, ceilZ))
         return; // coplanar surfaces -> no vertical face (kills the phantom slabs)
+
+    // zBias: sliding doors are drawn slightly closer so they overwrite the
+    // seam (fixed-wall) face they slide over, avoiding z-fight in the overlap.
+    {
+        int nx = mapTileX, ny = mapTileY;
+        if (std::fabs(seg.a.x - seg.b.x) < 1e-4f)
+            nx = (seg.a.x < mapTileX + 0.5f) ? mapTileX - 1 : mapTileX + 1;
+        else
+            ny = (seg.a.y < mapTileY + 0.5f) ? mapTileY - 1 : mapTileY + 1;
+        const Map::Cell& owner = map.get(mapTileX, mapTileY);
+        const Map::Cell& nbr = map.get(nx, ny);
+        if (!owner.isSliding && nbr.isSliding) {
+            zBias = +0.05f; // seam: pushed back so the door overwrites it
+        } else if (owner.isSliding) {
+            zBias = -0.05f; // door: pulled forward
+        } else {
+            zBias = 0.0f;
+        }
+    }
 
     // Project endpoints to camera space
     float a_camX, a_camY, b_camX, b_camY;
@@ -437,7 +467,7 @@ void DoomRenderer::rasterizeSegment(const GridSegment& seg, int mapTileX, int ma
 
             if (depth < *zPtr) {
                 *px = wallTex.pixels[texY * wallTex.w + texX];
-                *zPtr = depth;
+                *zPtr = depth + zBias;
             }
             px += screenW;
             zPtr += screenW;
@@ -511,7 +541,8 @@ void DoomRenderer::traverseBSP(
 
         // No height gate: the owner can legitimately be height 0 (the tile
         // above a pit). Coplanar faces are rejected inside rasterizeSegment.
-        rasterizeSegment(seg, tx, ty, pixels, screenW, screenH, player, map, zBuffer, *wallTex);
+        rasterizeSegment(seg, tx, ty, pixels, screenW, screenH, player, map, zBuffer, *wallTex,
+                         cell.isSliding ? -0.05f : 0.0f);
     }
 
     // Traverse near side last

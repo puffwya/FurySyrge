@@ -49,7 +49,8 @@ private:
     // Rasterize segment between two projected endpoints (screen Xs / depths)
     void rasterizeSegment(const GridSegment& seg, int mapTileX, int mapTileY,
                           uint32_t* pixels, int screenW, int screenH,
-                          const Player& player, const Map& map, float* zBuffer, const Texture& wallTex);
+                          const Player& player, const Map& map, float* zBuffer, const Texture& wallTex,
+                           float zBias = 0.0f);
 
     // BSP traversal: vertical wall faces only
     void traverseBSP(const BSPNode* node, const Player& player,
