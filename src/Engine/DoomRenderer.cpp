@@ -461,7 +461,15 @@ void DoomRenderer::rasterizeSegment(const GridSegment& seg, int mapTileX, int ma
             float ty = (float(y) - colCeilY) / (spanY + 1e-6f);
 
             int texX = int(u * wallTex.w) % wallTex.w; // horizontal
-            int texY = std::clamp(int(ty * (float)wallTex.h), 0, wallTex.h - 1); // vertical: full texture over the face's height (scale-to-fit)
+            int texY;
+            if (map.get(mapTileX, mapTileY).isSliding) {
+                // Sliding doors keep world-anchored tiling so the texture does
+                // not shrink/grow as the door animates.
+                texY = (int)((floorZ + ty * (ceilZ - floorZ)) * (float)wallTex.h) % wallTex.h;
+                if (texY < 0) texY += wallTex.h;
+            } else {
+                texY = std::clamp(int(ty * (float)wallTex.h), 0, wallTex.h - 1);
+            }
             if (texX < 0) texX += wallTex.w;
             if (texY < 0) texY += wallTex.h;
 
