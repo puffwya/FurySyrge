@@ -345,7 +345,7 @@ void LevelEnd::render(SDL_Renderer* renderer, Player& player, EnemyManager& em) 
             int statBlockX = (width - statBlockWidth) / 4;
             int statStartY = finalTopY + sectorRect.h + 150;
             int labelX = statBlockX;
-            int valueX = statBlockX + statBlockWidth + 40;
+            int valueX = statBlockX + statBlockWidth + 150;
             int y = statStartY;
             struct Stat { const char* label; int value; float appear; };
             Stat stats[] = {
@@ -362,7 +362,7 @@ void LevelEnd::render(SDL_Renderer* renderer, Player& player, EnemyManager& em) 
                 Uint8 alpha = static_cast<Uint8>(255 * t);
                 SDL_Color col{ 255, 255, 255, alpha };
                 font_.drawText(renderer, st.label, labelX, y, scale, col);
-                font_.drawText(renderer, std::to_string(st.value), valueX, y, scale, col);
+                font_.drawText(renderer, ": " + std::to_string(st.value), valueX, y, scale, col);
                 y += lineH + STAT_VERTICAL_SPACING;
             }
         } else {
