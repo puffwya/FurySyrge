@@ -110,64 +110,90 @@ static const LevelDef LEVELS[] = {
             { 5.5f, 2.5f, PickupType::Weapon, WeaponType::Pistol },
         },
     },
-    {  // ---- Level 2: vertical arena -- central stairs, raised second floor, south exit ----
+    {  // ---- Level 2: ruined city -- NW safehouse, burning crater, overpass exit ----
         {  // ASCII grid
             "##############################",  // y=00
-            "#............................#",  // y=01
-            "#.s.......................s..#",  // y=02
-            "#............................#",  // y=03
-            "#............................#",  // y=04
-            "#....s.......................#",  // y=05
-            "#............................#",  // y=06
-            "#............................#",  // y=07
-            "#............................#",  // y=08
-            "#............................#",  // y=09
-            "#............................#",  // y=10
-            "#............................#",  // y=11
-            "#.s.......................s..#",  // y=12
-            "#............1111............#",  // y=13
-            "#............2222............#",  // y=14
-            "#############3333#############",  // y=15
-            "#4444444444444444444444444444#",  // y=16
-            "#4444444444444444444444444444#",  // y=17
-            "#4444444441144444441144444444#",  // y=18
-            "#4444444444444444444444444444#",  // y=19
-            "#4444444444444444444444444444#",  // y=20
-            "#4444444444444444444444444444#",  // y=21
-            "#4444444444441144!!!444444444#",  // y=22
-            "#4444444444444444!!!444444444#",  // y=23
-            "#4444444444444444444444444444#",  // y=24
-            "#4444444444444444444444444444#",  // y=25
-            "#4444444441444444444144444444#",  // y=26
-            "#4444444444444XX4444444444444#",  // y=27
-            "##############EE##############",  // y=28
-            "..............................",  // y=29
+            "#.....#..###......##..###..###",  // y=01
+            "#.....#s.###......##..###..###",  // y=02
+            "#.....#..###......##..###..###",  // y=03
+            "##SS###..###......##..###..###",  // y=04
+            "##SS###..#####SS####..###SS###",  // y=05
+            "#..........WW...........Cs...#",  // y=06
+            "#.........s......C...........#",  // y=07
+            "#......................#######",  // y=08
+            "#.....................#44444##",  // y=09
+            "#.....................#44444##",  // y=10
+            "#..........~~~~~~~....#44444##",  // y=11
+            "#..........~!!!!!~....#4444XE#",  // y=12
+            "#..........~!!!!!~....#4444XE#",  // y=13
+            "#..........~!!!!!~WW..#44444##",  // y=14
+            "#..........~!!!!!~C...#44444##",  // y=15
+            "#..........~~~~~~~....#44444##",  // y=16
+            "#...WW............s...#44444##",  // y=17
+            "#.....................#3333###",  // y=18
+            "#.........s...........#2222###",  // y=19
+            "#......CC.............#1111###",  // y=20
+            "#......................SSSS..#",  // y=21
+            "#........s...WW..............#",  // y=22
+            "##SS###......................#",  // y=23
+            "#.....#......##S##........C..#",  // y=24
+            "#.....#......#...#...........#",  // y=25
+            "#.....#......#...#......WW...#",  // y=26
+            "#.....#......#####...........#",  // y=27
+            "#######...C.......s..........#",  // y=28
+            "##############################",  // y=29
         },
         1.9f, 2.9f,  // wallHeight, wallCH
-        5.5f, 5.5f, 0.0f, -1.0f,  // playerSpawnX/Y, angle, spawnExitY
+        3.5f, 2.5f, 1.5708f, 8.0f,  // spawn NW safehouse, facing the door; spawnExitY closes it behind you
         {  // waves (spawnPoints left empty = all "s" tiles)
-        {  // wave 1: probing rush across the main floor
-            4.5f,
+        {  // wave 1: safehouse door opens, rush from alley and streets
+            5.0f,
             { EnemyType::Base, EnemyType::Base, EnemyType::Base,
-              EnemyType::Fast },
-            {}, {}, {}
+              EnemyType::Fast, EnemyType::Fast, EnemyType::Base },
+            { {2,4}, {3,4}, {2,5}, {3,5} },
+            {}, {}
         },
-        {  // wave 2: shooters join
-            4.0f,
-            { EnemyType::Fast, EnemyType::Base, EnemyType::Shooter,
-              EnemyType::Shooter, EnemyType::Fast, EnemyType::Base },
-            {}, {}, {}
+        {  // wave 2: garage cache opens, shotgun inside
+            5.0f,
+            { EnemyType::Base, EnemyType::Base, EnemyType::Fast,
+              EnemyType::Fast, EnemyType::Shooter, EnemyType::Shooter,
+              EnemyType::Base, EnemyType::Fast },
+            { {2,23}, {3,23} },
+            { {3.5f, 26.0f, PickupType::Weapon, WeaponType::Shotgun} }, {}
         },
-        {  // wave 3: tank finale
-            4.5f,
-            { EnemyType::Tank, EnemyType::Tank, EnemyType::Shooter },
-            {}, {}, {}
+        {  // wave 3: courtyard cache opens, health + armor
+            5.0f,
+            { EnemyType::Base, EnemyType::Shooter, EnemyType::Fast,
+              EnemyType::Shooter, EnemyType::Base, EnemyType::Fast,
+              EnemyType::Shooter, EnemyType::Base, EnemyType::Fast,
+              EnemyType::Base },
+            { {14,5}, {15,5} },
+            { {14.5f, 2.5f, PickupType::Health, WeaponType::None},
+              {16.5f, 2.5f, PickupType::Armor,  WeaponType::None} }, {}
+        },
+        {  // wave 4: kiosk cache opens, MG
+            5.0f,
+            { EnemyType::Fast, EnemyType::Shooter, EnemyType::Fast,
+              EnemyType::Shooter, EnemyType::Base, EnemyType::Shooter,
+              EnemyType::Fast, EnemyType::Base, EnemyType::Shooter,
+              EnemyType::Fast, EnemyType::Base, EnemyType::Base },
+            { {15,24} },
+            { {15.5f, 25.5f, PickupType::Weapon, WeaponType::Mg} }, {}
+        },
+        {  // wave 5: tank finale, alley ammo cache opens
+            5.5f,
+            { EnemyType::Tank, EnemyType::Tank, EnemyType::Tank,
+              EnemyType::Shooter, EnemyType::Shooter, EnemyType::Base },
+            { {25,5}, {26,5} },
+            { {25.5f, 2.5f, PickupType::Ammo, WeaponType::Shotgun},
+              {26.5f, 3.5f, PickupType::Ammo, WeaponType::Mg} }, {}
         },
         },
-        {},  // finalWalls: no sliding doors on this level
+        { {23,21}, {24,21}, {25,21}, {26,21} },  // finalWalls: ramp gate to the overpass, opens after the last wave
         {  // initialPickups
-            { 14.5f, 10.5f, PickupType::Health, WeaponType::None },
-            { 2.5f, 13.5f, PickupType::Armor,  WeaponType::None },
+            { 7.5f, 3.5f, PickupType::Ammo,   WeaponType::Pistol },
+            { 1.5f, 1.5f, PickupType::Armor,  WeaponType::None },
+            { 9.5f, 10.5f, PickupType::Health, WeaponType::None },
         },
     },
 };
