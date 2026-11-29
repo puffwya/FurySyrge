@@ -29,9 +29,12 @@ set(SOURCES
 
 add_executable(FurySyrge ${SOURCES})
 
-add_custom_command(TARGET FurySyrge POST_BUILD
+# Copy Assets on every build so edited PNGs are picked up without a clean
+# rebuild (POST_BUILD only runs when the target itself is rebuilt).
+add_custom_target(copy_assets ALL
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-    ${CMAKE_SOURCE_DIR}/src/Assets $<TARGET_FILE_DIR:FurySyrge>/Assets
+            ${CMAKE_SOURCE_DIR}/src/Assets
+            $<TARGET_FILE_DIR:FurySyrge>/Assets
     COMMENT "Copying Assets folder into bin..."
 )
 
