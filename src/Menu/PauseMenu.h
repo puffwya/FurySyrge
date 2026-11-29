@@ -2,6 +2,7 @@
 #include <SDL2/SDL.h>
 #include <string>
 #include "../Engine/GameState.h"
+#include "../Engine/BitmapFont.h"
 #include "../audio/AudioManager.h"
 
 class PauseMenu {
@@ -35,6 +36,13 @@ private:
     SDL_Texture* optionsTexture = nullptr;
     SDL_Texture* quitTexture = nullptr;
     SDL_Texture* cursorTexture = nullptr;
+
+    // Bitmap font (optional)
+    BitmapFont font_;
+    bool useFont_ = false;
+    static constexpr int FONT_CELL_W = 16;
+    static constexpr int FONT_CELL_H = 24;
+    static constexpr int FONT_COLS   = 18;
 
     // Layout
     SDL_Rect mainBgRect{};

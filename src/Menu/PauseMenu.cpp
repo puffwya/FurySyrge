@@ -34,14 +34,20 @@ bool PauseMenu::init(SDL_Renderer* renderer, int w, int h)
     mainBgTexture = loadTexture(renderer, "Assets/pixDigit/mainBgPix.png");
     mainLogoFgTexture = loadTexture(renderer, "Assets/pixDigit/main_logo_fg.png");
     mainLogoBgTexture = loadTexture(renderer, "Assets/pixDigit/main_logo_bg.png");
-    startTexture = loadTexture(renderer, "Assets/pixDigit/startPix.png");
-    optionsTexture = loadTexture(renderer, "Assets/pixDigit/optionsPix.png");
-    quitTexture = loadTexture(renderer, "Assets/pixDigit/quitPix.png");
     cursorTexture = loadTexture(renderer, "Assets/pixDigit/cursorPix.png");
 
-    if (!mainLogoFgTexture || !mainLogoBgTexture ||
-        !startTexture || !optionsTexture ||
-        !quitTexture || !cursorTexture)
+    useFont_ = font_.init(renderer, "Assets/Font/pixelFont.png",
+                          FONT_CELL_W, FONT_CELL_H, FONT_COLS);
+
+    if (!useFont_) {
+        startTexture = loadTexture(renderer, "Assets/pixDigit/startPix.png");
+        optionsTexture = loadTexture(renderer, "Assets/pixDigit/optionsPix.png");
+        quitTexture = loadTexture(renderer, "Assets/pixDigit/quitPix.png");
+    }
+
+    if (!mainLogoFgTexture || !mainLogoBgTexture || !cursorTexture)
+        return false;
+    if (!useFont_ && (!startTexture || !optionsTexture || !quitTexture))
         return false;
 
     mainBgRect = { 0, 0, screenW, screenH };
@@ -71,9 +77,26 @@ bool PauseMenu::init(SDL_Renderer* renderer, int w, int h)
 
     int startY = static_cast<int>(screenH * 0.45f);
 
-    setupButton(startTexture, startRect, startY);
-    setupButton(optionsTexture, optionsRect, startRect.y + startRect.h + buttonGap);
-    setupButton(quitTexture, quitRect, optionsRect.y + optionsRect.h + buttonGap);
+    if (useFont_) {
+        int scale = 3;
+        int h = font_.lineHeight(scale);
+        int gap = buttonGap;
+        const char* labels[3] = { "START", "OPTIONS", "QUIT" };
+        SDL_Rect* rects[3] = { &startRect, &optionsRect, &quitRect };
+        int y = startY;
+        for (int i = 0; i < 3; i++) {
+            int w = font_.measureWidth(labels[i], scale);
+            rects[i]->w = w;
+            rects[i]->h = h;
+            rects[i]->x = (screenW - w) / 2;
+            rects[i]->y = y;
+            y += h + gap;
+        }
+    } else {
+        setupButton(startTexture, startRect, startY);
+        setupButton(optionsTexture, optionsRect, startRect.y + startRect.h + buttonGap);
+        setupButton(quitTexture, quitRect, optionsRect.y + optionsRect.h + buttonGap);
+    }
 
     menuRects[MENU_START] = startRect;
     menuRects[MENU_OPTIONS] = optionsRect;
@@ -159,9 +182,19 @@ void PauseMenu::render(SDL_Renderer* renderer)
     SDL_RenderCopy(renderer, mainLogoFgTexture, nullptr, &mainLogoRect);
     SDL_RenderCopy(renderer, mainLogoBgTexture, nullptr, &mainLogoRect);
 
-    SDL_RenderCopy(renderer, startTexture, nullptr, &startRect);
-    SDL_RenderCopy(renderer, optionsTexture, nullptr, &optionsRect);
-    SDL_RenderCopy(renderer, quitTexture, nullptr, &quitRect);
+    if (useFont_) {
+        int scale = 3;
+        SDL_Color white{ 230, 230, 235, 255 };
+        const char* labels[3] = { "START", "OPTIONS", "QUIT" };
+        SDL_Rect* rects[3] = { &startRect, &optionsRect, &quitRect };
+        for (int i = 0; i < 3; i++) {
+            font_.drawText(renderer, labels[i], rects[i]->x, rects[i]->y, scale, white);
+        }
+    } else {
+        SDL_RenderCopy(renderer, startTexture, nullptr, &startRect);
+        SDL_RenderCopy(renderer, optionsTexture, nullptr, &optionsRect);
+        SDL_RenderCopy(renderer, quitTexture, nullptr, &quitRect);
+    }
 
     SDL_RenderCopy(renderer, cursorTexture, nullptr, &cursorRect);
 }
@@ -176,5 +209,6 @@ void PauseMenu::shutdown()
     SDL_DestroyTexture(optionsTexture);
     SDL_DestroyTexture(quitTexture);
     SDL_DestroyTexture(cursorTexture);
+    font_.destroy();
 }
 
