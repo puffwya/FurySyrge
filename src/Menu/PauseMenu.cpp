@@ -191,10 +191,15 @@ void PauseMenu::render(SDL_Renderer* renderer)
             maxX = std::max(maxX, r.x + r.w); maxY = std::max(maxY, r.y + r.h);
         };
         expand(optionsRect); expand(quitRect);
-        SDL_Rect backdrop = { minX - 12, minY - 24, (maxX - minX) + 24, (maxY - minY) + 32 };
         SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
-        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 170);
-        SDL_RenderFillRect(renderer, &backdrop);
+        for (int layer = 0; layer < 4; layer++) {
+            int grow = (3 - layer) * 10;
+            Uint8 alpha = (Uint8)(60 + layer * 53);
+            SDL_Rect r = { minX - 12 - grow, minY - 24 - grow,
+                           (maxX - minX) + 24 + grow * 2, (maxY - minY) + 32 + grow * 2 };
+            SDL_SetRenderDrawColor(renderer, 0, 0, 0, alpha);
+            SDL_RenderFillRect(renderer, &r);
+        }
     }
 
     if (useFont_) {

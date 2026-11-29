@@ -189,9 +189,8 @@ bool MainMenu::init(SDL_Renderer* renderer, int w, int h)
     cursorRect.h = static_cast<int>(cursorRect.w * cursorAspect);
 
     cursorX = menuRects[selectedIndex].x + menuRects[selectedIndex].w + 12.0f;
-    cursorY = menuRects[selectedIndex].y;
-    cursorRect.x = static_cast<int>(cursorX);
-    cursorRect.y = static_cast<int>(cursorY);
+    cursorY = menuRects[selectedIndex].y + menuRects[selectedIndex].h * 0.5f - cursorRect.h * 0.5f;
+    lastSelectedIndex = selectedIndex;
 
     return true;
 }
@@ -490,7 +489,7 @@ void MainMenu::render(SDL_Renderer* renderer, Difficulty& difficulty)
         SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
         for (int layer = 0; layer < 4; layer++) {
             int grow = (3 - layer) * 10;
-            Uint8 alpha = (Uint8)(50 + layer * 40);
+            Uint8 alpha = (Uint8)(60 + layer * 53);
             SDL_Rect r = { minX - 12 - grow, minY - 24 - grow,
                            (maxX - minX) + 24 + grow * 2, (maxY - minY) + 32 + grow * 2 };
             SDL_SetRenderDrawColor(renderer, 0, 0, 0, alpha);
