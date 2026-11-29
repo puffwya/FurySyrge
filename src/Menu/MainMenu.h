@@ -2,6 +2,7 @@
 #include <SDL2/SDL.h>
 #include <vector>
 #include "../Engine/GameState.h"
+#include "../Engine/BitmapFont.h"
 #include "../settings/GameSettings.h"
 #include "../audio/AudioManager.h"
 
@@ -84,6 +85,10 @@ private:
     float cursorScale = 1.0f;
     float cursorScaleVel = 0.0f;
     int lastSelectedIndex = -1;
+
+    // Font test
+    BitmapFont font_;
+    bool useFont_ = false;
 
     // Ash particles
     std::vector<AshParticle> ashParticles;

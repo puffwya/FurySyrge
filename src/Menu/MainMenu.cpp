@@ -46,6 +46,8 @@ bool MainMenu::init(SDL_Renderer* renderer, int w, int h)
     quitTexture = loadTexture(renderer, "Assets/pixDigit/quitPix.png");
     cursorTexture = loadTexture(renderer, "Assets/pixDigit/cursorPix.png");
 
+    useFont_ = font_.init(renderer, "Assets/Font/pixelFont.png", 16, 24, 18);
+
     if (!mainBgTexture || !mainLogoFgTexture || !mainLogoBgTexture ||
         !startTexture || !optionsTexture || !difficultyTexture ||
         !easyTexture || !mediumTexture || !hardTexture ||
@@ -433,6 +435,15 @@ void MainMenu::render(SDL_Renderer* renderer, Difficulty& difficulty)
         SDL_RenderCopy(renderer, startTexture, nullptr, &startRect);
         SDL_RenderCopy(renderer, optionsTexture, nullptr, &optionsRect);
         SDL_RenderCopy(renderer, quitTexture, nullptr, &quitRect);
+
+        // Font test: render "LOAD" under the START button
+        if (useFont_) {
+            SDL_Color white{ 230, 230, 235, 255 };
+            int scale = 2;
+            int x = startRect.x;
+            int y = startRect.y + startRect.h + 8;
+            font_.drawText(renderer, "LOAD", x, y, scale, white);
+        }
     }
 
     // Cursor render
