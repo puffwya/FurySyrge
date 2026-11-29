@@ -111,15 +111,21 @@ int main(int argc, char** argv) {
     // Game Difficulty
     Difficulty difficulty = Difficulty::Medium;
 
-    // Debug: --dump <outdir> <tag> renders a yaw x pitch grid of world-only
-    // frames to <outdir>/<tag>_yawNNN_pNN.ppm and exits, so projection
-    // changes can be eyeballed without playtesting. See
+    // Debug: --dump <outdir> <tag> [level] renders a yaw x pitch grid of
+    // world-only frames to <outdir>/<tag>_yawNNN_pNN.ppm and exits, so
+    // projection changes can be eyeballed without playtesting. The optional
+    // level index advances the session first (e.g. 1 = level 2). See
     // GameSession::dumpWorldFrame.
     if (argc >= 4 && std::string(argv[1]) == "--dump") {
         const std::string outDir = argv[2];
         const std::string tag = argv[3];
         auto dumpSession = std::make_unique<GameSession>(
             renderer, SCREEN_WIDTH, SCREEN_HEIGHT, difficulty);
+        if (argc >= 5) {
+            const int wantLevel = std::atoi(argv[4]);
+            for (int i = 0; i < wantLevel; ++i)
+                if (!dumpSession->advanceLevel()) break;
+        }
         static const float kYaws[]     = { 0.0f, 90.0f, 180.0f, 270.0f };
         static const float kPitches[]  = { 0.0f, 20.0f, -20.0f, 40.0f, -40.0f };
         int written = 0;
