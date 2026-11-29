@@ -194,10 +194,10 @@ void PauseMenu::render(SDL_Renderer* renderer)
         SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
         for (int layer = 0; layer < 4; layer++) {
             int grow = (3 - layer) * 7;
-            Uint8 alpha = (Uint8)(80 + layer * 40);
+            Uint8 alpha = (Uint8)(55 + layer * 32);
             SDL_Rect r = { minX - 14 - grow, minY - 22 - grow,
                            (maxX - minX) + 28 + grow * 2, (maxY - minY) + 36 + grow * 2 };
-            SDL_SetRenderDrawColor(renderer, 28, 28, 32, alpha);
+            SDL_SetRenderDrawColor(renderer, 45, 45, 52, alpha);
             SDL_RenderFillRect(renderer, &r);
         }
     }
