@@ -2,6 +2,7 @@
 #include <SDL2/SDL.h>
 #include "Player.h"
 #include "WeaponTypes.h"
+#include "BitmapFont.h"
 
 struct AmmoTickStyle {
     int tickW;
@@ -75,5 +76,13 @@ private:
     SDL_Texture* digitTextures[11]{};
     int digitW = 0;
     int digitH = 0;
+
+    // Bitmap font (optional; falls back to word PNGs if not loaded).
+    BitmapFont font_;
+    bool useFont_ = false;
+    // Adjust these to match your atlas (Assets/Font/pixelFont.png):
+    static constexpr int FONT_CELL_W = 8;
+    static constexpr int FONT_CELL_H = 16;
+    static constexpr int FONT_COLS   = 16;
 };
 

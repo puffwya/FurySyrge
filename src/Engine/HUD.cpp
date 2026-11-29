@@ -80,6 +80,16 @@ bool HUD::init(SDL_Renderer* renderer) {
         return false;
     }
 
+    // Try to load the bitmap font (optional). If it fails, HUD keeps using
+    // the legacy word/digit PNGs.
+    useFont_ = font_.init(renderer, "Assets/Font/pixelFont.png",
+                          FONT_CELL_W, FONT_CELL_H, FONT_COLS);
+    if (useFont_) {
+        std::cout << "HUD: bitmap font loaded.\n";
+    } else {
+        std::cout << "HUD: bitmap font not found, using PNG words.\n";
+    }
+
     return true;
 }
 
@@ -131,6 +141,36 @@ void HUD::drawWaveBanner(SDL_Renderer* renderer,
                          int enemiesRemaining,
                          float postWaveTimer)
 {
+    if (useFont_) {
+        constexpr int WAVE_START_DELAY = 5;
+        int countdownSeconds = 0;
+        bool drawCountdown = postWaveTimer > 0.0f;
+        if (drawCountdown) {
+            countdownSeconds = WAVE_START_DELAY - (int)postWaveTimer;
+            countdownSeconds = std::max(0, countdownSeconds);
+        }
+
+        int scale = 2;
+        int lineH = font_.lineHeight(scale);
+        SDL_Color white{ 230, 230, 235, 255 };
+        SDL_Color yellow{ 230, 200, 40, 255 };
+
+        std::string line1 = "WAVE " + std::to_string(currentWave + 1) + "/" +
+                            std::to_string(totalWaves) + "   ENEMIES LEFT " +
+                            std::to_string(enemiesRemaining);
+        int x1 = (screenW - font_.measureWidth(line1, scale)) / 2;
+        int y1 = 20;
+        font_.drawText(renderer, line1, x1, y1, scale, white);
+
+        if (drawCountdown) {
+            std::string line2 = "WAVE STARTING IN: " + std::to_string(countdownSeconds);
+            int x2 = (screenW - font_.measureWidth(line2, scale)) / 2;
+            int y2 = y1 + lineH + 6;
+            font_.drawText(renderer, line2, x2, y2, scale, yellow);
+        }
+        return;
+    }
+
     constexpr int WAVE_START_DELAY = 5;
 
     int countdownSeconds = 0;
