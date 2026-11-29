@@ -38,20 +38,6 @@ static bool segmentFaceExtents(const Map& map, const GridSegment& seg,
     return (ceilZ - floorZ) > 1e-4f;
 }
 
-// True when a face between two tiles should be drawn with the lava texture:
-// either side is a lava tile that touches at least one other lava tile (the
-// pit itself or its rim), so only real pit geometry gets lava - an isolated
-// stray isLava flag elsewhere would keep its normal wall texture.
-static bool isLavaFace(const Map& map, int ax, int ay, int bx, int by)
-{
-    auto touchesLava = [&map](int x, int y) {
-        if (!map.get(x, y).isLava) return false;
-        return map.get(x - 1, y).isLava || map.get(x + 1, y).isLava ||
-               map.get(x, y - 1).isLava || map.get(x, y + 1).isLava;
-    };
-    return touchesLava(ax, ay) || touchesLava(bx, by);
-}
-
 DoomRenderer::DoomRenderer(const std::vector<GridSegment>& segments,
                            std::unique_ptr<BSPNode> bspRoot)
     : m_bspRoot(std::move(bspRoot))
@@ -508,17 +494,6 @@ void DoomRenderer::traverseBSP(
         // decide the texture (sliding / exit doors keep working).
         const Map::Cell& cell = map.get(tx, ty);
 
-        // Neighbor across the face, derived from geometry (segments may have
-        // been split by the BSP).
-        int nx = tx, ny = ty;
-        if (std::fabs(seg.a.x - seg.b.x) < 1e-4f)
-            nx = (seg.a.x < tx + 0.5f) ? tx - 1 : tx + 1;
-        else
-            ny = (seg.a.y < ty + 0.5f) ? ty - 1 : ty + 1;
-
-        // A face touching a lava tile (the crater rim / pit walls) gets the
-        // lava texture instead of brick, so pit walls read as part of the pit.
-
         const Texture* wallTex = nullptr;
 
         if (cell.isSliding == true) {
@@ -527,7 +502,7 @@ void DoomRenderer::traverseBSP(
         else if (cell.isExit == true) {
             wallTex = &textureManager.get("wallDoor");
         }
-        else if (isLavaFace(map, tx, ty, nx, ny)) {
+        else if (cell.isLava) {
             wallTex = &textureManager.get("lava1");
         }
         else {
