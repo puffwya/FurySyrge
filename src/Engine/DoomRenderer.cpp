@@ -132,6 +132,7 @@ void DoomRenderer::drawBulletHoles(
 
         const int x0 = px - texW / 2;
         const int y0 = midY - texH / 2;
+        const float holeLight = Lighting::sampleLight(map.get(tx, ty).light, camY);
 
         for (int row = 0; row < texH; ++row) {
             const int py = y0 + row;
@@ -151,9 +152,9 @@ void DoomRenderer::drawBulletHoles(
 
                 const uint32_t dst = pixels[idx];
 
-                const uint8_t srcR = (texPixel >> 16) & 0xFF;
-                const uint8_t srcG = (texPixel >> 8) & 0xFF;
-                const uint8_t srcB = texPixel & 0xFF;
+                const uint8_t srcR = uint8_t(((texPixel >> 16) & 0xFF) * holeLight);
+                const uint8_t srcG = uint8_t(((texPixel >> 8) & 0xFF) * holeLight);
+                const uint8_t srcB = uint8_t((texPixel & 0xFF) * holeLight);
 
                 const uint8_t dstR = (dst >> 16) & 0xFF;
                 const uint8_t dstG = (dst >> 8) & 0xFF;

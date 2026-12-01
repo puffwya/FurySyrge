@@ -1,5 +1,6 @@
 #include "SpriteRenderer.h"
 #include "Projection.h"
+#include "Lighting.h"
 #include <cmath>
 #include <algorithm>
 
@@ -58,6 +59,10 @@ void SpriteRenderer::renderEnemies(
 
         if (transformY <= 0.05f) continue;
 
+        const int etx = std::clamp(int(e->x), 0, Map::SIZE - 1);
+        const int ety = std::clamp(int(e->y), 0, Map::SIZE - 1);
+        const float spriteLight = Lighting::sampleLight(map.get(etx, ety).light, transformY);
+
         // Screen X
         int screenX = int((screenW / 2.0f) * (1 + transformX / transformY));
 
@@ -95,7 +100,7 @@ void SpriteRenderer::renderEnemies(
             int srcY = std::clamp((y - originY) * frameH / fullH, 0, frameH - 1);
             uint32_t color = framePixels[srcY * frameW + srcX];
             if ((color >> 24) == 0) return; // skip transparent
-            pixels[y * screenW + x] = color;
+            pixels[y * screenW + x] = Lighting::shadeColor(color, spriteLight);
         };
 
         // Draw with per-pixel z-buffer depth test

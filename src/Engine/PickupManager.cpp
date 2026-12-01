@@ -2,6 +2,7 @@
 #include "Player.h"
 #include "Map.h"
 #include "Projection.h"
+#include "Lighting.h"
 #include <algorithm>
 #include <cmath>
 #include <iostream>
@@ -145,6 +146,10 @@ void PickupManager::renderPickups(
 
         if (transformY <= 0.05f) continue; // behind camera
 
+        const int ptx = std::clamp(int(p->x), 0, Map::SIZE - 1);
+        const int pty = std::clamp(int(p->y), 0, Map::SIZE - 1);
+        const float pickupLight = Lighting::sampleLight(map.get(ptx, pty).light, transformY);
+
         // Screen X position
         int screenX = int((screenW / 2.0f) * (1 + transformX / transformY));
 
@@ -185,7 +190,7 @@ void PickupManager::renderPickups(
             int srcY = std::clamp((y - originY) * v.h / fullH, 0, v.h - 1);
             uint32_t color = v.pixels[srcY * v.w + srcX];
             if ((color >> 24) == 0) return; // skip transparent
-            pixels[y * screenW + x] = color;
+            pixels[y * screenW + x] = Lighting::shadeColor(color, pickupLight);
         };
 
         // Draw with per-pixel z-buffer depth test
