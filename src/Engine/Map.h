@@ -139,6 +139,9 @@ public:
                 else if (c.height >= 1.0f)
                     c.cHeight = lvl.wallCH;
 
+                if (c.isLava)
+                    c.light = 1.0f;
+
                 data[y][x] = c;
                 rawMap[y][x] =
                     c.type == TileType::Spawn ? 2 :

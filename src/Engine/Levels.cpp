@@ -109,6 +109,7 @@ static const LevelDef LEVELS[] = {
             { 23.5f, 2.5f, PickupType::Health, WeaponType::None },
             { 5.5f, 2.5f, PickupType::Weapon, WeaponType::Pistol },
         },
+        0.88f,  // defaultLight
     },
     {  // ---- Level 2: ruined city -- NW safehouse, burning crater, overpass exit ----
         {  // ASCII grid
@@ -197,6 +198,7 @@ static const LevelDef LEVELS[] = {
             { 5.5f, 3.5f, PickupType::Ammo,   WeaponType::Shotgun },// SE corner
             { 3.5f, 3.5f, PickupType::Ammo,   WeaponType::Mg },     // on the way out the door
         },
+        0.92f,  // defaultLight
     },
 };
 
