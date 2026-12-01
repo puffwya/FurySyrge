@@ -97,7 +97,8 @@ void PickupManager::renderPickups(
     int screenH,
     const Player& player,
     float* zBuffer,
-    Map& map
+    Map& map,
+    const std::vector<Lighting::DynamicLight>* dynLights
 ) {
     struct DrawInfo {
         Pickup* pickup;
@@ -148,7 +149,10 @@ void PickupManager::renderPickups(
 
         const int ptx = std::clamp(int(p->x), 0, Map::SIZE - 1);
         const int pty = std::clamp(int(p->y), 0, Map::SIZE - 1);
-        const float pickupLight = Lighting::sampleLight(map.get(ptx, pty).light, transformY);
+        float pickupLight = Lighting::sampleLight(map.get(ptx, pty).light, transformY);
+        if (dynLights && !dynLights->empty()) {
+            pickupLight = Lighting::clamp01(pickupLight + Lighting::dynamicLightAt(p->x, p->y, p->z + 0.125f, dynLights->data(), (int)dynLights->size()));
+        }
 
         // Screen X position
         int screenX = int((screenW / 2.0f) * (1 + transformX / transformY));

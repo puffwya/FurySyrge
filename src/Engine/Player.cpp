@@ -651,6 +651,7 @@ void Player::shoot(EnemyManager& manager, WeaponManager& weaponManager, Map& map
 {
     // Keep track of shots fired
     shotsFired += 1;
+    muzzleFlash = true;
 
     const float maxRange = 10.0f;
 

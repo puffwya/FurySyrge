@@ -32,4 +32,28 @@ inline float sampleLight(float baseLight, float dist, float distFactor = 0.02f) 
     return clamp01(baseLight * distanceAtten(dist, distFactor));
 }
 
+struct DynamicLight {
+    float x = 0.0f, y = 0.0f, z = 0.5f;
+    float radius = 4.0f;
+    float intensity = 1.0f;
+    float ttl = 0.0f; // seconds remaining; <0 means permanent
+};
+
+inline float dynamicLightAt(float wx, float wy, float wz,
+                            const DynamicLight* lights, int count) {
+    float add = 0.0f;
+    for (int i = 0; i < count; ++i) {
+        const DynamicLight& l = lights[i];
+        float dx = wx - l.x;
+        float dy = wy - l.y;
+        float dz = (wz - l.z) * 0.5f; // soften vertical influence
+        float d2 = dx * dx + dy * dy + dz * dz;
+        float r2 = l.radius * l.radius;
+        if (d2 >= r2) continue;
+        float t = 1.0f - (d2 / r2);
+        add += t * t * l.intensity;
+    }
+    return add;
+}
+
 } // namespace Lighting

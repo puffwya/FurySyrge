@@ -139,6 +139,9 @@ public:
     int shotsFired = 0;
     int shotsHit = 0;
     float timeElapsed = 0.0f;
+
+    // One-frame muzzle flash signal for lighting
+    bool muzzleFlash = false;
 };
 
 #endif

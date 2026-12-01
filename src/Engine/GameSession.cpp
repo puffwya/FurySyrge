@@ -84,6 +84,22 @@ void GameSession::loadLevel(int levelIndex) {
     // safehouse gear was invisible.
     doomRenderer->setPickupManager(pickupManager);
 
+    // Static lava glow lights
+    for (int y = 0; y < Map::SIZE; ++y) {
+        for (int x = 0; x < Map::SIZE; ++x) {
+            const Map::Cell& c = worldMap.get(x, y);
+            if (!c.isLava) continue;
+            Lighting::DynamicLight l;
+            l.x = x + 0.5f;
+            l.y = y + 0.5f;
+            l.z = c.height + 0.3f;
+            l.radius = 2.5f;
+            l.intensity = 0.35f;
+            l.ttl = -1.0f;
+            doomRenderer->addDynamicLight(l);
+        }
+    }
+
     // Start the player at the level's authored spawn, standing on its
     // floor (eye height 0.5 above it).
     player.x = def.playerSpawnX;
@@ -235,6 +251,18 @@ void GameSession::update(float dt, const Uint8* keys, GameState& gameState, Audi
     pickupManager.update(player, dt, weapon, audio);
     weaponManager.update(dt, player);
     bulletHoleManager.update(dt);
+    doomRenderer->updateDynamicLights(dt);
+    if (player.muzzleFlash) {
+        Lighting::DynamicLight flash;
+        flash.x = player.x + std::cos(player.angle) * 0.3f;
+        flash.y = player.y + std::sin(player.angle) * 0.3f;
+        flash.z = player.z;
+        flash.radius = 3.0f;
+        flash.intensity = 0.9f;
+        flash.ttl = 0.06f;
+        doomRenderer->addDynamicLight(flash);
+        player.muzzleFlash = false;
+    }
     updateWallAnimations(dt, audio);
 
     if (currentWaveIndex >= (int)waves.size())

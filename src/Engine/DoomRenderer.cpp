@@ -132,7 +132,10 @@ void DoomRenderer::drawBulletHoles(
 
         const int x0 = px - texW / 2;
         const int y0 = midY - texH / 2;
-        const float holeLight = Lighting::sampleLight(map.get(tx, ty).light, camY);
+        float holeLight = Lighting::sampleLight(map.get(tx, ty).light, camY);
+        if (!m_dynamicLights.empty()) {
+            holeLight = Lighting::clamp01(holeLight + Lighting::dynamicLightAt(hx, hy, hole.holeZ, m_dynamicLights.data(), (int)m_dynamicLights.size()));
+        }
 
         for (int row = 0; row < texH; ++row) {
             const int py = y0 + row;
@@ -174,7 +177,8 @@ void DoomRenderer::drawBulletHoles(
 void DoomRenderer::renderWorldTileRasterized(uint32_t* pixels, float* zBuffer, int screenW, int screenH,
                                              const Player& player,
                                              float wx, float wy, float sizeWorld, float tileHeight,
-                                             const Texture& floorTex, const Map& map)
+                                             const Texture& floorTex, const Map& map,
+                                             const std::vector<Lighting::DynamicLight>* dynLights)
 {
     // A top surface only exists when there is open space above it: for a
     // full-height wall the top coincides with the ceiling and is never visible.
@@ -220,6 +224,20 @@ void DoomRenderer::renderWorldTileRasterized(uint32_t* pixels, float* zBuffer, i
 
         // Subtle flicker per tile
         lavaFlicker = 0.97f + 0.03f * sinf(timeSec * 2.0f + wx + wy);
+    }
+
+    const Lighting::DynamicLight* localLights[32];
+    int localLightCount = 0;
+    if (dynLights) {
+        const float tcx = wx + 0.5f * sizeWorld;
+        const float tcy = wy + 0.5f * sizeWorld;
+        for (const auto& l : *dynLights) {
+            if (localLightCount >= 32) break;
+            float dx = l.x - tcx;
+            float dy = l.y - tcy;
+            float reach = l.radius + 0.8f;
+            if (dx * dx + dy * dy <= reach * reach) localLights[localLightCount++] = &l;
+        }
     }
 
     for (int sx = 0; sx < screenW; ++sx) {
@@ -318,7 +336,20 @@ void DoomRenderer::renderWorldTileRasterized(uint32_t* pixels, float* zBuffer, i
                 color = (r << 16) | (g << 8) | b;
             }
 
-            const float light = Lighting::sampleLight(self.light, rowDist);
+            float light = Lighting::sampleLight(self.light, rowDist);
+            if (localLightCount > 0) {
+                float add = 0.0f;
+                for (int li = 0; li < localLightCount; ++li) {
+                    const Lighting::DynamicLight& l = *localLights[li];
+                    float ldx = worldX - l.x, ldy = worldY - l.y, ldz = (tileHeight - l.z) * 0.5f;
+                    float d2 = ldx*ldx + ldy*ldy + ldz*ldz;
+                    float r2 = l.radius * l.radius;
+                    if (d2 >= r2) continue;
+                    float t = 1.0f - (d2 / r2);
+                    add += t * t * l.intensity;
+                }
+                light = Lighting::clamp01(light + add);
+            }
             *px = Lighting::shadeColor(color, light);
             *zPtr = rowDist;
             px += screenW;
@@ -438,7 +469,6 @@ void DoomRenderer::rasterizeSegment(const GridSegment& seg, int mapTileX, int ma
 
         float depth = 1.0f / (invA + t * (invB - invA));
         if (depth <= 0.0001f) continue;
-        const float colLight = Lighting::sampleLight(baseLight, depth);
 
         float colFloorY = a_sy_floor + t * (b_sy_floor - a_sy_floor);
         float colCeilY = a_sy_ceiling + t * (b_sy_ceiling - a_sy_ceiling);
@@ -456,6 +486,14 @@ void DoomRenderer::rasterizeSegment(const GridSegment& seg, int mapTileX, int ma
             u = std::clamp((depth - a_camY) / (b_camY - a_camY), 0.0f, 1.0f);
         else
             u = t; // segment parallel to the image plane: screen X is linear in world X
+
+        float colLight = Lighting::sampleLight(baseLight, depth);
+        if (!m_dynamicLights.empty()) {
+            const float wx = seg.a.x + u * (seg.b.x - seg.a.x);
+            const float wy = seg.a.y + u * (seg.b.y - seg.a.y);
+            const float wz = (floorZ + ceilZ) * 0.5f;
+            colLight = Lighting::clamp01(colLight + Lighting::dynamicLightAt(wx, wy, wz, m_dynamicLights.data(), (int)m_dynamicLights.size()));
+        }
 
         // Draw textured column with per-pixel depth test. V maps along the
         // TRUE projected span (colCeilY..colFloorY), not the screen-clamped
@@ -566,6 +604,30 @@ void DoomRenderer::traverseBSP(
         traverseBSP(first, player, pixels, screenW, screenH, map, zBuffer, textureManager);
 }
 
+void DoomRenderer::addDynamicLight(const Lighting::DynamicLight& light) {
+    if ((int)m_dynamicLights.size() >= MAX_DYNAMIC_LIGHTS) {
+        auto it = std::find_if(m_dynamicLights.begin(), m_dynamicLights.end(),
+            [](const Lighting::DynamicLight& l) { return l.ttl >= 0.0f; });
+        if (it != m_dynamicLights.end()) m_dynamicLights.erase(it);
+        else m_dynamicLights.erase(m_dynamicLights.begin());
+    }
+    m_dynamicLights.push_back(light);
+}
+
+void DoomRenderer::updateDynamicLights(float dt) {
+    for (auto& l : m_dynamicLights) {
+        if (l.ttl >= 0.0f) l.ttl -= dt;
+    }
+    m_dynamicLights.erase(
+        std::remove_if(m_dynamicLights.begin(), m_dynamicLights.end(),
+            [](const Lighting::DynamicLight& l) { return l.ttl <= 0.0f && l.ttl > -0.5f; }),
+        m_dynamicLights.end());
+}
+
+void DoomRenderer::clearDynamicLights() {
+    m_dynamicLights.clear();
+}
+
 // Main render entry
 void DoomRenderer::render(uint32_t* pixels, int screenW, int screenH,
                           const Player& player, Map& map, float* zBuffer, EnemyManager& em, TextureManager& textureManager, BulletHoleManager& bulletHoleManager)
@@ -613,7 +675,8 @@ void DoomRenderer::render(uint32_t* pixels, int screenW, int screenH,
             }
 
             renderWorldTileRasterized(pixels, zBuffer, screenW, screenH, player,
-                                      float(tx), float(ty), 1.0f, h, *topTex, map);
+                                      float(tx), float(ty), 1.0f, h, *topTex, map,
+                                      m_dynamicLights.empty() ? nullptr : &m_dynamicLights);
         }
     }
 
@@ -633,9 +696,10 @@ void DoomRenderer::render(uint32_t* pixels, int screenW, int screenH,
     drawBulletHoles(pixels, zBuffer, screenW, screenH, player, map, bulletHoleManager);
 
     // Draw enemies                  
-    spriteRenderer.renderEnemies(pixels, screenW, screenH, em, player, zBuffer, map);
+    const std::vector<Lighting::DynamicLight>* dyn = m_dynamicLights.empty() ? nullptr : &m_dynamicLights;
+    spriteRenderer.renderEnemies(pixels, screenW, screenH, em, player, zBuffer, map, dyn);
 
     // Draw pickups
     if (pickupManager)
-        pickupManager->renderPickups(pixels, screenW, screenH, player, zBuffer, map);
+        pickupManager->renderPickups(pixels, screenW, screenH, player, zBuffer, map, dyn);
 }

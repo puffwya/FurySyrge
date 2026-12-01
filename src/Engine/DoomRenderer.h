@@ -10,6 +10,7 @@
 #include "SpriteRenderer.h"
 #include "PickupManager.h"
 #include "TextureManager.h"
+#include "Lighting.h"
 
 class TextureManager;
 
@@ -26,6 +27,10 @@ public:
 
     void setPickupManager(PickupManager& manager) { pickupManager = &manager; }
 
+    void addDynamicLight(const Lighting::DynamicLight& light);
+    void updateDynamicLights(float dt);
+    void clearDynamicLights();
+
     // Stamp bullet holes onto the already rendered world (depth tested).
     void drawBulletHoles(uint32_t* pixels, float* zBuffer, int screenW, int screenH,
                          const Player& player, const Map& map,
@@ -35,11 +40,14 @@ private:
     std::unique_ptr<BSPNode> m_bspRoot;
 
     PickupManager* pickupManager = nullptr;
+    std::vector<Lighting::DynamicLight> m_dynamicLights;
+    static constexpr int MAX_DYNAMIC_LIGHTS = 32;
 
     static void renderWorldTileRasterized(uint32_t* pixels, float* zBuffer, int screenW, int screenH,
                                       const Player& player,
                                       float wx, float wy, float sizeWorld, float tileHeight,
-                                      const Texture& floorTex, const Map& map);
+                                      const Texture& floorTex, const Map& map,
+                                      const std::vector<Lighting::DynamicLight>* dynLights = nullptr);
 
     // helper drawing
     // Project endpoints to camera space...returns false if completely behind camera

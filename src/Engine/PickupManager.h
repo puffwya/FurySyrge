@@ -3,6 +3,7 @@
 #include <unordered_map>
 #include <cstdint>
 #include "WeaponTypes.h"
+#include "Lighting.h"
 #include "../audio/AudioManager.h"
 
 struct pair_hash {
@@ -52,7 +53,8 @@ public:
 
     // Render pickups in world space
     void renderPickups(uint32_t* pixels, int screenW, int screenH,
-                       const Player& player, float* zBuffer, Map& map);
+                       const Player& player, float* zBuffer, Map& map,
+                       const std::vector<Lighting::DynamicLight>* dynLights = nullptr);
 
     void update(Player& player, float deltaTime, Weapon& weapon, AudioManager& audio);
 

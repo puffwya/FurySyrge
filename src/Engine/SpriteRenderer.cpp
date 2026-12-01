@@ -11,7 +11,8 @@ void SpriteRenderer::renderEnemies(
     EnemyManager& manager,
     const Player& player,
     float* zBuffer,
-    Map& map
+    Map& map,
+    const std::vector<Lighting::DynamicLight>* dynLights
 ) {
     struct DrawInfo {
         Enemy* enemy;
@@ -61,7 +62,10 @@ void SpriteRenderer::renderEnemies(
 
         const int etx = std::clamp(int(e->x), 0, Map::SIZE - 1);
         const int ety = std::clamp(int(e->y), 0, Map::SIZE - 1);
-        const float spriteLight = Lighting::sampleLight(map.get(etx, ety).light, transformY);
+        float spriteLight = Lighting::sampleLight(map.get(etx, ety).light, transformY);
+        if (dynLights && !dynLights->empty()) {
+            spriteLight = Lighting::clamp01(spriteLight + Lighting::dynamicLightAt(e->x, e->y, e->z + e->height * 0.5f, dynLights->data(), (int)dynLights->size()));
+        }
 
         // Screen X
         int screenX = int((screenW / 2.0f) * (1 + transformX / transformY));
