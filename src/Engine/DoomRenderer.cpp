@@ -1,5 +1,6 @@
 #include "DoomRenderer.h"
 #include "Projection.h"
+#include "Lighting.h"
 #include <cmath>
 #include <algorithm>
 #include <cassert>
@@ -316,7 +317,8 @@ void DoomRenderer::renderWorldTileRasterized(uint32_t* pixels, float* zBuffer, i
                 color = (r << 16) | (g << 8) | b;
             }
 
-            *px = color;
+            const float light = Lighting::sampleLight(self.light, rowDist);
+            *px = Lighting::shadeColor(color, light);
             *zPtr = rowDist;
             px += screenW;
             zPtr += screenW;
@@ -425,12 +427,17 @@ void DoomRenderer::rasterizeSegment(const GridSegment& seg, int mapTileX, int ma
     const float invA = 1.0f / a_camY;
     const float invB = 1.0f / b_camY;
 
+    const Map::Cell& ownerCell = map.get(mapTileX, mapTileY);
+    const float dirShade = (seg.dir == GridSegment::Dir::North || seg.dir == GridSegment::Dir::South) ? 1.0f : 0.85f;
+    const float baseLight = ownerCell.light * dirShade;
+
     for (int sx = x0; sx <= x1; ++sx) {
         float t = (fabs(sxB - sxA) > 1e-6f) ? (sx - sxA) / (sxB - sxA) : 0.0f;
         t = std::clamp(t, 0.0f, 1.0f);
 
         float depth = 1.0f / (invA + t * (invB - invA));
         if (depth <= 0.0001f) continue;
+        const float colLight = Lighting::sampleLight(baseLight, depth);
 
         float colFloorY = a_sy_floor + t * (b_sy_floor - a_sy_floor);
         float colCeilY = a_sy_ceiling + t * (b_sy_ceiling - a_sy_ceiling);
@@ -462,7 +469,7 @@ void DoomRenderer::rasterizeSegment(const GridSegment& seg, int mapTileX, int ma
 
             int texX = int(u * wallTex.w) % wallTex.w; // horizontal
             int texY;
-            if (map.get(mapTileX, mapTileY).isSliding) {
+            if (ownerCell.isSliding) {
                 // Sliding doors keep world-anchored tiling so the texture does
                 // not shrink/grow as the door animates.
                 texY = (int)((floorZ + ty * (ceilZ - floorZ)) * (float)wallTex.h) % wallTex.h;
@@ -474,7 +481,7 @@ void DoomRenderer::rasterizeSegment(const GridSegment& seg, int mapTileX, int ma
             if (texY < 0) texY += wallTex.h;
 
             if (depth < *zPtr) {
-                *px = wallTex.pixels[texY * wallTex.w + texX];
+                *px = Lighting::shadeColor(wallTex.pixels[texY * wallTex.w + texX], colLight);
                 *zPtr = depth + zBias;
             }
             px += screenW;
