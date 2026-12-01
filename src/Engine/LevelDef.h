@@ -51,6 +51,7 @@ struct LevelDef {
     std::vector<WaveDef> waves;              // played in order
     std::vector<GridPos> finalWalls;         // opened once all waves are cleared
     std::vector<PickupSpawn> initialPickups; // on the floor when the level starts
+    float defaultLight = 1.0f;               // base brightness for tiles (0..1)
 };
 
 // Registered levels, indexed the way loadLevel()/currentLevel use.

@@ -39,6 +39,7 @@ public:
         bool isEscape = false;
         bool isSliding = false; // for sliding walls
         bool isLava = false; // For lava pit
+        float light = 1.0f; // 0..1 brightness (base tile light)
     };
 
     // -----------------------------
@@ -78,6 +79,7 @@ public:
                 c.type = TileType::Empty;
                 c.height = 0.0f;
                 c.cHeight = 1.0f;
+                c.light = lvl.defaultLight;
 
                 switch (lvl.rows[y][x]) {
                     case '#':
